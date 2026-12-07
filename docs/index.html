@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AevumGuard — AI Agentic tUSD8 Payment Guard & Milestone Escrow (QDay Aevum)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">AG</div>
+        <div>
+          <h1>AevumGuard</h1>
+          <p>Non-Custodial AI Agent tUSD8 Payment Guard &amp; Programmable Milestone Escrow on QDay Aevum</p>
+        </div>
+      </div>
+      <div class="wallet-actions">
+        <span id="rpcBadge" class="badge live"><span class="dot"></span>Connecting QDay RPC...</span>
+        <button id="btnAddChain" type="button">Add / Switch QDay (44005)</button>
+        <button id="btnConnectWallet" class="primary" type="button">Connect MetaMask</button>
+      </div>
+    </header>
+
+    <!-- Hero & Live QDay Telemetry -->
+    <section class="hero">
+      <div class="card hero-main">
+        <div class="pill-row">
+          <span class="badge live">Aevum Builder Challenge #1</span>
+          <span class="badge codec">$0 Protocol Fee</span>
+          <span class="badge codec">6-Decimal tUSD8</span>
+        </div>
+        <h2>Deterministic Guardrails for Autonomous Stablecoin Commerce</h2>
+        <p>
+          AI agents hold zero custody of your treasury. Owners grant bounded <code>tUSD8</code> policies with
+          per-tx caps, a 24-bucket sliding daily window, explicit merchant allowlists, instant circuit breakers,
+          invoice replay protection, and programmable milestone escrow with arbiter dispute splits.
+        </p>
+        <div class="telemetry-grid">
+          <div class="stat">
+            <div class="stat-label">Connected Wallet</div>
+            <div id="walletAddress" class="stat-value">Not connected</div>
+            <div id="walletNetwork" class="stat-sub">MetaMask required for live signing</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Live Wallet Balances (On-Chain)</div>
+            <div id="walletTusd8" class="stat-value">—</div>
+            <div id="walletTqday" class="stat-sub">Connect wallet to query rpc-test.qday.info</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Live QDay Aevum Telemetry</h3>
+          <button id="btnRefreshTelemetry" class="sm" type="button">Refresh RPC</button>
+        </div>
+        <div class="telemetry-grid">
+          <div class="stat">
+            <div class="stat-label">Chain ID / Block</div>
+            <div id="liveChainBlock" class="stat-value">Loading...</div>
+            <div id="liveRpcLatency" class="stat-sub">https://rpc-test.qday.info</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Live Gas Price</div>
+            <div id="liveGasPrice" class="stat-value">Loading...</div>
+            <div class="stat-sub">Native: tQDAY (18 dec)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">tUSD8 Token Contract</div>
+            <div id="liveTokenMeta" class="stat-value">Loading...</div>
+            <div class="stat-sub">0x45656983...Afd7233483</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Live tUSD8 Total Supply</div>
+            <div id="liveTotalSupply" class="stat-value">Loading...</div>
+            <div id="liveUpdatedAt" class="stat-sub">Direct eth_call</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honesty Banner -->
+    <div class="honesty-banner">
+      <div>
+        <strong>Zero-Mock Honesty Guarantee:</strong> Network blocks, gas, and <code>tUSD8</code> metadata/balances above are live JSON-RPC reads from <code>https://rpc-test.qday.info</code>.
+        Workbench modules below are strictly labeled <strong>SIMULATED DRY-RUN</strong> vs <strong>REAL ABI CALLDATA ENCODER</strong> — no fake wallet balances or mock backend APIs.
+      </div>
+      <a href="https://faucet.qday.info" target="_blank" rel="noopener">Get tQDAY / tUSD8 Faucet ↗</a>
+    </div>
+
+    <!-- Live On-Chain Balance & Deployed Guard Lookup -->
+    <section class="lookup-bar">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Live tUSD8 Balance Lookup</h3>
+          <span class="badge live">Live eth_call</span>
+        </div>
+        <div class="input-row">
+          <input id="lookupAddress" type="text" value="0x456569838f1d43009A91ebA4263147Afd7233483" placeholder="0x... any QDay address" />
+          <button id="btnLookupBalance" type="button">Query</button>
+        </div>
+        <div id="lookupResult" class="stat-sub" style="margin-top:8px;">Enter any QDay address to query live on-chain tUSD8 &amp; tQDAY balances.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Deployed AevumGuard Target (Optional)</h3>
+          <span class="badge codec">On-Chain / Encoder</span>
+        </div>
+        <div class="input-row">
+          <input id="guardContractAddress" type="text" placeholder="Paste deployed AevumGuard 0x... (optional)" />
+          <button id="btnInspectGuard" type="button">Inspect</button>
+        </div>
+        <div id="guardInspectResult" class="stat-sub" style="margin-top:8px;">
+          Deploy via <code>DeployAevumGuard.s.sol</code>, then paste address to query live <code>totalEscrowedBalance</code> &amp; send MetaMask txs.
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="policy" type="button">1. Agent Policy Builder &amp; 24h Window</button>
+      <button class="tab-btn" data-tab="escrow" type="button">2. Invoice &amp; Milestone Escrow Simulator</button>
+      <button class="tab-btn" data-tab="batch" type="button">3. Batch Settlement Calldata Encoder</button>
+      <button class="tab-btn" data-tab="abi" type="button">4. ABI Inspector &amp; Calldata Decoder</button>
+    </nav>
+
+    <!-- TAB 1: Agent Policy Builder -->
+    <section id="tab-policy" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Agent Policy Configuration</h3>
+            <span class="badge codec">Real ABI Encoder</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="polOwner">Owner (Treasury)</label>
+              <input id="polOwner" type="text" value="0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266" />
+            </div>
+            <div class="field">
+              <label for="polAgent">Agent Address</label>
+              <input id="polAgent" type="text" value="0x70997970C51812dc3A010C7d01b50e0d17dc79C8" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="polMaxPerTx">Max Per Tx (tUSD8)</label>
+              <input id="polMaxPerTx" type="text" value="500" />
+            </div>
+            <div class="field">
+              <label for="polDailyLimit">Daily 24h Limit (tUSD8)</label>
+              <input id="polDailyLimit" type="text" value="1000" />
+            </div>
+            <div class="field">
+              <label for="polExpiryDays">Expiry (Days, 0 = none)</label>
+              <input id="polExpiryDays" type="number" min="0" value="30" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="polMerchants">Explicit Merchant Allowlist (comma or newline separated)</label>
+            <textarea id="polMerchants">0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC,
+0x90F79bf6EB2c4f870365E785982E1f101E93b906</textarea>
+          </div>
+          <div class="pill-row" style="margin-bottom:14px;">
+            <button id="btnEncodePolicy" class="primary" type="button">Encode configureAgentPolicy</button>
+            <button id="btnSendPolicy" type="button" disabled>Send via MetaMask</button>
+            <button id="btnToggleFreeze" class="danger sm" type="button">Sim Freeze: OFF</button>
+            <button id="btnToggleGlobalPause" class="danger sm" type="button">Sim Global Pause: OFF</button>
+            <button id="btnResetPolicySim" class="sm" type="button">Reset 24h Sim</button>
+          </div>
+
+          <div class="field">
+            <label style="display:flex;justify-content:space-between;align-items:center;">
+              <span>ABI-Encoded Calldata (<code>configureAgentPolicy(address,uint256,uint256,uint64,address[])</code>)</span>
+              <button class="sm copy-btn" data-copy="polCalldataOut" type="button">Copy</button>
+            </label>
+            <div id="polCalldataOut" class="code-box"></div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Foundry CLI Equivalent</span>
+              <button class="sm copy-btn" data-copy="polCastOut" type="button">Copy</button>
+            </label>
+            <div id="polCastOut" class="code-box"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">24-Bucket Sliding Window Simulator</h3>
+            <span class="badge sim">Simulated Dry-Run</span>
+          </div>
+          <div class="grid-3">
+            <div class="stat">
+              <div class="stat-label">Rolling 24h Spent</div>
+              <div id="simRollingSpent" class="stat-value">0.000000 tUSD8</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Remaining 24h Cap</div>
+              <div id="simRollingRemaining" class="stat-value">1,000.000000 tUSD8</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Simulated Hour Offset</div>
+              <div id="simHourLabel" class="stat-value">H+0 (Hour 0)</div>
+            </div>
+          </div>
+
+          <div id="windowChart" class="window-chart" title="24 hourly rolling buckets"></div>
+
+          <div class="grid-3" style="margin-top:12px;">
+            <div class="field">
+              <label for="simMerchant">Target Merchant</label>
+              <input id="simMerchant" type="text" value="0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC" />
+            </div>
+            <div class="field">
+              <label for="simAmount">Payment Amount (tUSD8)</label>
+              <input id="simAmount" type="text" value="250" />
+            </div>
+            <div class="field">
+              <label for="simAdvanceHours">Advance Clock (+Hours)</label>
+              <div class="input-row">
+                <input id="simAdvanceHours" type="number" min="0" max="72" value="1" />
+                <button id="btnAdvanceClock" type="button">Warp</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pill-row" style="margin-bottom:12px;">
+            <button id="btnSimPay" class="success" type="button">Simulate Agent Payment</button>
+            <button id="btnBurstDemo" type="button">Run Boundary-Attack Demo (H0: 1 + H23: 999 → H24: 2 Blocked)</button>
+          </div>
+
+          <div id="simLogList" class="log-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Invoice & Milestone Escrow Simulator -->
+    <section id="tab-escrow" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Deterministic Invoice &amp; Escrow Builder</h3>
+            <span class="badge codec">Real Invoice Hash + Calldata</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="escPayer">Payer</label>
+              <input id="escPayer" type="text" value="0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266" />
+            </div>
+            <div class="field">
+              <label for="escMerchant">Merchant / Vendor</label>
+              <input id="escMerchant" type="text" value="0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="escArbiter">Arbiter (0x0 = none)</label>
+              <input id="escArbiter" type="text" value="0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65" />
+            </div>
+            <div class="field">
+              <label for="escTimeoutHours">Timeout (Hours)</label>
+              <input id="escTimeoutHours" type="number" min="1" value="72" />
+            </div>
+            <div class="field">
+              <label for="escSalt">Invoice Salt Tag</label>
+              <input id="escSalt" type="text" value="aevum-milestone-order-001" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="escMilestones">Milestone Amounts in tUSD8 (comma separated)</label>
+            <input id="escMilestones" type="text" value="300, 500, 200" />
+          </div>
+          <div class="field">
+            <label style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Deterministic <code>invoiceId</code> (<code>keccak256(abi.encode(44005, guard, ...))</code>)</span>
+              <button class="sm copy-btn" data-copy="escInvoiceOut" type="button">Copy</button>
+            </label>
+            <div id="escInvoiceOut" class="code-box"></div>
+          </div>
+          <div class="pill-row" style="margin-bottom:12px;">
+            <button id="btnCreateSimEscrow" class="primary" type="button">Create Escrow (Sim + Encode Calldata)</button>
+            <button id="btnSendEscrow" type="button" disabled>Send via MetaMask</button>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label style="display:flex;justify-content:space-between;align-items:center;">
+              <span>ABI-Encoded Calldata (<code>createEscrow((...))</code>)</span>
+              <button class="sm copy-btn" data-copy="escCalldataOut" type="button">Copy</button>
+            </label>
+            <div id="escCalldataOut" class="code-box"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Milestone Escrow State Machine</h3>
+            <span class="badge sim">Simulated Dry-Run</span>
+          </div>
+          <div class="grid-3">
+            <div class="stat">
+              <div class="stat-label">Escrow Status</div>
+              <div id="escStatusVal" class="stat-value">Ready</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Locked in Guard</div>
+              <div id="escLockedVal" class="stat-value">0.000000 tUSD8</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Released / Refunded</div>
+              <div id="escSettledVal" class="stat-value">0 / 0 tUSD8</div>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div id="segReleased" class="seg-released" style="width:0%"></div>
+            <div id="segLocked" class="seg-locked" style="width:0%"></div>
+            <div id="segRefunded" class="seg-refunded" style="width:0%"></div>
+          </div>
+
+          <div id="escMilestoneList" class="milestone-list"></div>
+
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+            <div class="grid-2">
+              <div class="field">
+                <label for="escDisputeBps">Arbiter Split (Merchant %: <span id="escBpsLabel">50% / 5000 bps</span>)</label>
+                <input id="escDisputeBps" type="range" min="0" max="10000" step="500" value="5000" />
+              </div>
+              <div class="field">
+                <label>Dispute / Timeout Actions</label>
+                <div class="pill-row">
+                  <button id="btnDisputeEscrow" class="danger sm" type="button">Dispute</button>
+                  <button id="btnResolveEscrow" class="success sm" type="button">Resolve Split</button>
+                  <button id="btnTimeoutRefund" class="sm" type="button">Simulate Timeout Refund</button>
+                </div>
+              </div>
+            </div>
+            <div id="escLog" class="stat-sub">Create an escrow on the left to step through milestone releases, disputes, and timeout refunds.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Batch Settlement Calldata Encoder -->
+    <section id="tab-batch" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Batch Agent Settlement Encoder (<code>executeBatchPayments</code>)</h3>
+          <span class="badge codec">Real ABI Calldata Encoder</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="batchOwner">Owner Address</label>
+            <input id="batchOwner" type="text" value="0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266" />
+          </div>
+          <div class="field">
+            <label for="batchAgent">Agent Address (for Invoice ID)</label>
+            <input id="batchAgent" type="text" value="0x70997970C51812dc3A010C7d01b50e0d17dc79C8" />
+          </div>
+          <div class="field">
+            <label for="batchWindowMin">Validity Window (Minutes)</label>
+            <input id="batchWindowMin" type="number" min="1" value="60" />
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Merchant Address</th>
+                <th>Amount (tUSD8)</th>
+                <th>Order Salt</th>
+                <th>Computed Invoice ID</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="batchRowsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pill-row" style="margin-bottom:14px;">
+          <button id="btnAddBatchRow" type="button">+ Add Payment Intent</button>
+          <button id="btnEncodeBatch" class="primary" type="button">Encode Batch Calldata</button>
+          <button id="btnSendBatch" type="button" disabled>Send via MetaMask</button>
+          <span id="batchSummaryBadge" class="badge codec">0 intents · 0.000000 tUSD8</span>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>ABI-Encoded Calldata (<code>executeBatchPayments((address,address,uint256,bytes32,uint64,uint64)[])</code>)</span>
+            <button class="sm copy-btn" data-copy="batchCalldataOut" type="button">Copy</button>
+          </label>
+          <div id="batchCalldataOut" class="code-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ABI Inspector & Calldata Decoder -->
+    <section id="tab-abi" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">AevumGuard ABI Inspector</h3>
+            <span id="abiCountBadge" class="badge codec">Loading ABI...</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="abiFilterType">Item Type</label>
+              <select id="abiFilterType">
+                <option value="all">All ABI Entries</option>
+                <option value="function">Functions</option>
+                <option value="event">Events</option>
+                <option value="error">Custom Errors</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="abiSearch">Search Name / Signature</label>
+              <input id="abiSearch" type="text" placeholder="e.g. Escrow, rolling, Policy..." />
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Selector / Topic</th>
+                  <th>Signature</th>
+                </tr>
+              </thead>
+              <tbody id="abiTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">4-Byte Selector &amp; Calldata Matcher</h3>
+            <span class="badge codec">Live Keccak-256</span>
+          </div>
+          <div class="field">
+            <label for="decodeInput">Paste Raw Calldata or 4-Byte Selector (<code>0x...</code>)</label>
+            <textarea id="decodeInput" placeholder="0xd9d8f8a6..."></textarea>
+          </div>
+          <button id="btnMatchSelector" class="primary" type="button" style="margin-bottom:12px;">Identify Selector &amp; Words</button>
+          <div id="decodeOutput" class="code-box">Paste calldata from any encoder tab above to inspect its 4-byte selector and 32-byte ABI words.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>AevumGuard · Built for <strong>Aevum Builder Challenge #1</strong> on QDay Aevum Testnet (Chain ID <code>44005</code>) · Zero Fee · Non-Custodial</div>
+      <div>
+        <a href="https://github.com/wwwaang3/aevum-guard-qday" target="_blank" rel="noopener">GitHub Repo</a> ·
+        <a href="https://explorer-test.qday.info" target="_blank" rel="noopener">QDay Explorer</a> ·
+        <a href="https://faucet.qday.info" target="_blank" rel="noopener">Testnet Faucet</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Foundry build outputs & dry-run artifacts
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# Secrets & environment files (never commit)
+.env
+.env.*
+*.pem
+*.key
+
+# OS / Editor
+.DS_Store
